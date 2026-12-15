@@ -1,0 +1,25 @@
+diff --git a/inference.py b/inference.py
+index 162261d..cf72311 100644
+--- a/inference.py
++++ b/inference.py
+@@ -1,5 +1,6 @@
+ from argparse import ArgumentParser
+ import json
++import os
+ import pandas as pd
+ import torch
+ import yaml
+@@ -58,8 +59,11 @@ def main(parser_args, debug=False):
+         'labels': [[0] * 7] * len(input_rxn_smiles) if not model_args['use_temperature'] else [[0] * 8] * len(input_rxn_smiles) 
+     })
+     print('Caonicalize reaction smiles and remove invalid reaction...')
+-    test_df['text'] = test_df.text.parallel_apply(
+-        lambda x: caonicalize_rxn_smiles(x))
++    if os.name == 'nt':
++        test_df['text'] = test_df.text.apply(caonicalize_rxn_smiles)
++    else:
++        test_df['text'] = test_df.text.parallel_apply(
++            lambda x: caonicalize_rxn_smiles(x))
+     test_df = test_df.loc[test_df['text'] != ''].reset_index(drop=True)
+ 
+     inference_args = config['inference_args']

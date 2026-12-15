@@ -1,0 +1,16 @@
+rxn_smiles,top-k,catalyst1,solvent1,solvent2,reagent1,reagent2,scores
+CC(=O)OC(C)=O.O=C(O)c1ccccc1O>>CC(=O)Oc1ccccc1C(=O)O,top-1,O=S(=O)(O)O,O,,,,-2.0706
+,top-2,O=S(=O)(O)O,,,,,-2.1301
+,top-3,,O,,O=S(=O)(O)O,,-2.6147
+,top-4,,O,,Cl,[Na+].[OH-],-2.9668
+,top-5,O=S(=O)(O)O,CC(=O)OC(C)=O,,,,-3.1411
+,top-6,,c1ccncc1,,,,-3.3357
+,top-7,,O,,[Na+].[OH-],,-3.3911
+,top-8,,[Na+],[OH-],,,-4.1595
+,top-9,,[Na+],[OH-],Cl,,-4.5552
+,top-10,O=S(=O)(O)O,CC(=O)OC(C)=O,,O,,-4.682
+,top-11,O=S(=O)(O)O,,,[Na+].[OH-],,-4.6854
+,top-12,O=S(=O)(O)O,,,O,,-4.8889
+,top-13,O=S(=O)(O)O,O,,[Na+].[OH-],,-4.9506
+,top-14,O=S(=O)(O)O,O,,Cl,[Na+].[OH-],-4.9586
+,top-15,,c1ccncc1,,Cl,,-4.9897
