@@ -38,3 +38,26 @@ python "$p/conditions.py" $m
 4. 수율은 특허 반응의 단일 단계 페놀 O-아세틸화 후보만 대상으로 한다. 무수물 포함, 페놀 OH 감소, 아릴 아세테이트 증가를 요구한다. 목표 생성물 문자열을 제외하고 생성물별 첫 행을 남긴다. 구조 유사체 중복이나 다른 동시 변환은 남을 수 있다. 원래 train/test 구분을 유지한다. DRFP 지문 Tanimoto 상위 5건 평균을 학습 중앙값 기준과 비교한다. 시험 MAE가 더 크므로 수율은 탐색값으로만 쓴다. 조건별 수율이나 실험 신뢰구간으로 사용하지 않는다.
 5. 아스피린은 수업 예제 좌표로 results에서 mopac aspirin.mop를 실행했다. 새 분자에는 새 좌표와 원자 번호가 필요하다. 결과가 없으면 생략한다. 문헌 [Ni 등](https://doi.org/10.3390/ijms232112877)은 별도 촉매 조건이다.
 6. 에이전트가 results/evidence.txt에 검증된 근거를 정리한다. tables.json은 5쪽 각각의 행 배열(첫 행은 열 이름, 표가 없으면 빈 배열), sources.json은 각 쪽 출처 문자열 배열 5개다. UTF-8로 작성하고 다른 대상의 설명과 수치가 없는지 확인한다. 그 뒤 위의 Solar 집필과 Word 변환을 실행한다. 실패한 모델과 단위 불명 항목을 그대로 기록한다.
+
+## 추가 분석 재현 (6~8쪽)
+본편 SKILL.md는 두 하네스에 동일하게 제공했다. 별도 집필 지침은 skill/synthesis-report/bonus.md이다. 보관된 분석에는 아래 추가 프로그램 설치가 필요 없다. python-docx로 word.py를 실행하면 results/bonus.json이 있는 경우 추가 3쪽이 붙는다. 새 물질에는 아스피린 전용 추가 데이터를 복사하지 않는다.
+
+- EPI Suite 4.11의 EXP_MBVP.DB에서 CAS로 찾아 9개 필드를 읽었다. 순서는 CAS, 이름, MP, BP, BP 압력, 증기압, 온도, 구분, 증기압 출처다. MPBPWIN 추정값이 아닌 내장 실측 레코드다. 미수록은 0으로 치환하지 않는다.
+- prepare.py가 3D 구조를 만든다. Discovery Studio Visualizer 2025의 내장 Perl 모듈 MdmDiscoveryScript에서 원자 간 거리를 계산한다. 살리실산의 수소를 포함하고 반지름은 C 1.70, O 1.52, H 1.20 Å로 설정했다. 각 산소에서 피보나치 구면 500개 방향에 탐침 중심을 놓고 다른 원자와 겹치지 않는 비율을 구했다. 정적 노출 지표이며 반응 확률이 아니다. salicyl.mol을 Visualizer에서 열어 원자 순서를 대조할 수 있다. 그림은 좌표 투영이며 화면 캡처가 아니다.
+- OpenCode 단독과 Pi를 통한 Solar 호출을 비교했다. Pi 경로는 API 키를 복제하지 않고 임시 루프백 어댑터에서 Pi의 시스템 지침 중 앞부분과 동일 사용자 요청, 스킬과 근거를 OpenCode에 전달했다. 두 경로는 같은 백엔드를 공유한다. Pi 도구·세션·확장 로딩은 껐다. 검수 조건은 직접 작성본에만 한 차례 적용했다. 숫자 검사는 75.98, 14.02, 11.80, 88.7, 0.679740, 0.670810의 문자열을 각 본문에서 찾는다. 이는 과학적 타당성이나 표현의 정확도를 측정하지 않는다. comparison.json에는 입력 파일 해시, audit.json에는 집계가 있다.
+- 실제 재실행은 사본에서 아래 순서를 따른다. npm 설치는 별도 작업 디렉터리를 사용하며 기본 실행 환경과 별개다. 보관된 결과만 검산하려면 audit.py만 실행한다. 원자료가 달라지면 에이전트가 bonus_evidence.txt를 갱신하고 bonus.py로 다시 집필한다.
+
+~~~powershell
+$p='skill/synthesis-report/scripts'
+$m="$HOME/organic-synthesis"
+$env:PYTHONUTF8='1'
+& "$m/aizynthfinder/.venv/Scripts/python.exe" "$p/prepare.py"
+& 'C:\Program Files\BIOVIA\Discovery Studio 2025\bin\perl.bat' "$p/access.pl"
+& "$m/aizynthfinder/.venv/Scripts/python.exe" "$p/plot.py"
+npm.cmd install --prefix ../pi-run --ignore-scripts @earendil-works/pi-coding-agent@1.10.0
+python "$p/pi_run.py" ../pi-run/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js
+python "$p/review.py"
+python "$p/audit.py"
+python "$p/bonus.py"
+python "$p/word.py"
+~~~
