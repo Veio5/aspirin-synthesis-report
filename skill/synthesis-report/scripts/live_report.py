@@ -136,7 +136,15 @@ def write_page(root,i,brief):
         if re.search('지시문|작성해|집필|문단|소제목|서술한다|메틸 살리실산|단순화된다|중등|정확도|기재한다',raw):continue
         if i==2 and not re.search('미지정.*황산.*피리딘',parts[0]):continue
         if i==2 and ('ASKCOS' not in parts[0] or 'Parrot' not in raw or '황산' not in raw or '°' in raw or '황산과 물' in parts[0]):continue
-        if i==3 and ('DRFP' not in raw or '수율' not in raw):continue
+        if i==2 and ('Parrot' not in parts[1] or '·대' in raw or '황산과 물' not in parts[1]):continue
+        if i==3:
+            if '정확도' in raw or 'DRFP' not in raw or '수율' not in raw:continue
+            def subject(p):
+                if '문헌' in p or '이온성' in p:return 2
+                if 'DRFP' in p or 'MAE' in p:return 1
+                return 0
+            if sorted(map(subject,parts))==[0,1,2]:parts.sort(key=subject)
+            elif 'DRFP' not in parts[1] or subject(parts[2])!=2:continue
         if i==6 and ('O10' not in raw or 'O3' not in raw):continue
         if i==7 and ('Pi' not in raw or '황산' not in parts[2]):continue
         print('Solar page',i+1,'OK attempt',attempt,flush=True)
@@ -151,5 +159,6 @@ def compose(root):
     save('solar.json',dict(title=TOPICS[0][0],pages=pages[:5]))
     save('bonus.json',dict(pages=pages[5:]))
     save('author.json',dict(model=MODEL,timestamps=[t for _,t in outputs],raw_files='logs/writer-*.txt',skill_sha256=hashlib.sha256((root/'skill/synthesis-report/SKILL.md').read_bytes()).hexdigest()))
+
 
 
