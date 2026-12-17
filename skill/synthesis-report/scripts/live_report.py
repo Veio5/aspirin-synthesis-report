@@ -84,7 +84,7 @@ def briefs():
       ['AiZynthFinder ZINC 재고 등재 경로 수 / 전체 경로 수 = '+t[1][1][2]+'. 등재와 실제 구매 가능성은 별개',
        '아세틸 공급원별 전개 확률 '+str(data['경로 후보 및 전개 확률'])+'. 살리실산과 아세트산 무수물 1단계 경로 우선',
        '전개 확률은 실험 성공률과 다름. SynthEx 미실행'],
-      ['ASKCOS v1 상위 세 후보 순위 '+str([r[1] for r in t[2][1:4]])+'. 온도 출력은 존재하지만 단위 미확인',
+      ['ASKCOS v1. '+', '.join(str(j)+'위 '+t[2][j][1] for j in range(1,4))+'. 온도 단위 미확인. 순위와 성분을 이 순서 그대로 기재',
        'Parrot 첫째 후보 '+t[2][4][1]+', 둘째 후보 '+t[2][5][1]+'. 온도 미예측',
        '두 모델 공통 황산. 물은 아세트산 무수물을 가수분해할 수 있어 황산만 명시된 후보 우선 검토. 물의 후처리 용도는 가설'],
       ['Yield-BERT의 Buchwald–Hartwig 및 Suzuki 전용 모델 적용 범위 밖인 페놀 아세틸화. 범용 모델은 검증 보류',
@@ -96,7 +96,7 @@ def briefs():
       ['EPI Suite 내장 실측 자료. 상압 25°C와 문헌 비교 온도 87.8°C 모두 순물질 살리실산과 아스피린은 고체, 아세트산 무수물은 액체. 아스피린 끓는점 미수록',
        '대안 염화아세틸의 상압 끓는점 '+data['EPI 실측 MP BP 압력'][-1][2]+'°C. 문헌 비교 온도에서는 휘발 손실 우려',
        '반응액 용해도 미측정. 순물질 상태로 석출 확정 불가. 문헌 온도는 황산 조건이 아님'],
-      ['중성 살리실산 RDKit MMFF 최저 에너지 구조 한 개. Discovery Studio의 원자 간 거리로 산소마다 탐침 500방향 충돌 검사',
+      ['살리실산 RDKit MMFF 최저 에너지 구조 한 개. Discovery Studio의 원자 간 거리로 산소마다 탐침 500방향 충돌 검사',
        '반경 1.4 Å 탐침의 충돌 없는 비율. 페놀 O10 및 카복실 OH의 O3 순서 '+str(data['살리실산 Discovery Studio 거리 계산, 탐침 1.4 Å, 충돌 없는 방향 비율']),
        '단일 정적 구조의 접근성과 실제 반응성은 별개. 생성물의 MOPAC 전하와도 구분'],
       ['과거 동일 스킬 비교. OpenCode와 Pi 각 1회. Pi가 OpenCode의 Solar 연결을 공유해 독립 비교에 한계',
@@ -131,7 +131,8 @@ def write_page(root,i,brief):
             parts=re.split(r'(?<=\.)\s+',parts[0])
         if len(parts)!=3 or any(not 15<=len(p)<=190 or not p.endswith('.') for p in parts):continue
         if any(n not in text for n in re.findall(r'\d+\.\d+',raw)):continue
-        if re.search('지시문|작성해|집필|문단|소제목|서술한다|메틸 살리실산|단순화된다|정확도',raw):continue
+        if re.search('지시문|작성해|집필|문단|소제목|서술한다|메틸 살리실산|단순화된다|중등|정확도|기재한다',raw):continue
+        if i==2 and not re.search('미지정.*황산.*피리딘',parts[0]):continue
         if i==2 and ('ASKCOS' not in parts[0] or 'Parrot' not in raw or '황산' not in raw or '°' in raw or '황산과 물' in parts[0]):continue
         if i==3 and ('DRFP' not in raw or '수율' not in raw):continue
         if i==6 and ('O10' not in raw or 'O3' not in raw):continue
@@ -148,3 +149,4 @@ def compose(root):
     save('solar.json',dict(title=TOPICS[0][0],pages=pages[:5]))
     save('bonus.json',dict(pages=pages[5:]))
     save('author.json',dict(model=MODEL,timestamps=[t for _,t in outputs],raw_files='logs/writer-*.txt',skill_sha256=hashlib.sha256((root/'skill/synthesis-report/SKILL.md').read_bytes()).hexdigest()))
+
