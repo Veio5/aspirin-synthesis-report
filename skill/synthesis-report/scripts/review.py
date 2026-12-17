@@ -1,6 +1,6 @@
 ﻿import json,subprocess,shutil,re,hashlib,pathlib
 P=pathlib.Path
-skill=P('skill/synthesis-report/SKILL.md');ev=P('results/evidence.txt')
+skill=P('skill/synthesis-report/legacy-writing.md');ev=P('results/evidence.txt')
 model='upstage/solar-pro4'
 def invoke(msg,files):
  cmd=[shutil.which('opencode'),'run','-m',model,'--format','json',msg]
@@ -25,4 +25,5 @@ if __name__=='__main__':
   return [len(parts),sum(map(len,parts)),sum(100<=len(s)<=150 for s in parts),sum(n in t for n in ['75.98','14.02','11.80','88.7','0.679740','0.670810'])]
  result=dict(skill=hashlib.sha256(skill.read_bytes()).hexdigest(),evidence=hashlib.sha256(ev.read_bytes()).hexdigest(),single=metrics(a),review=metrics(b))
  save('comparison',result);print(result)
+
 

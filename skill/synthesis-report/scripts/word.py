@@ -25,7 +25,7 @@ for i,x in enumerate(a['pages']):
  if i:d.add_page_break()
  put('0%d     /     '%(i+1)+['TARGET','ROUTE SELECTION','CONDITIONS','YIELD','ELECTRONIC STRUCTURE'][i],11,teal,True)
  put(a['title'] if i==0 else __import__('re').sub(r'^\d+\s*쪽\s*','',x['heading']),20,navy,True,after=9)
- put(x['lead'],12,teal,True,after=12)
+ if x['lead']:put(x['lead'],12,teal,True,after=12)
  if i<2:
   d.add_picture('report/'+['route','options'][i]+'.png',width=Cm(16.4))
   put(['살리실산과 아세트산 무수물의 반응   |   생성물 아스피린과 부산물 아세트산','아세틸 공급원 후보   |   A 아세트산 무수물     B 염화아세틸     C 아세트산     ·     수치는 전개 확률'][i] if aspirin else ['RDKit reaction','Route alternatives'][i],9,gray,after=4)
@@ -44,7 +44,8 @@ if P('results/bonus.json').exists():
  for i,x in enumerate(ex):
   d.add_page_break()
   put('0%d     /     '%(6+i)+['PHYSICAL PROPERTIES','STERIC ACCESSIBILITY','HARNESS COMPARISON'][i],11,teal,True)
-  put(x['heading'],18,navy,True,after=9);put(x['lead'],11.5,teal,True,after=10)
+  put(x['heading'],18,navy,True,after=9)
+  if x['lead']:put(x['lead'],11.5,teal,True,after=10)
   if i==0:
    rows=[['순물질','MP (°C)','BP (°C)','25°C','87.8°C']]
    for j,(name,line) in enumerate(zip(['살리실산','무수물¹','아스피린','아세트산','염화아세틸'],epi)):
@@ -63,6 +64,7 @@ if P('results/bonus.json').exists():
    put(h,11.5,teal,True,after=3,before=5);put(v,10.5,after=4)
   put(['EPI Suite 4.11   /   EXP_MBVP.DB   ·   results/epi.json   ·   비교 온도 출처 [1]','BIOVIA Discovery Studio 2025   /   MdmDiscoveryScript   ·   results/salicyl.mol, ds.csv','Solar Pro 4   /   OpenCode 1.19.6 · Pi 1.10.0   /   results/audit.json, comparison.json'][i],9,gray,before=5)
 d.core_properties.author='Solar Pro 4';d.core_properties.title=a['title'];d.save('report/report.docx')
+
 
 
 

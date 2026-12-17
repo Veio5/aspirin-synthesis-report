@@ -1,5 +1,35 @@
 ﻿# 아스피린 합성 경로와 조건 비교
-[Word](report/report.docx) · [PDF](report/report.pdf) · [스킬](skill/synthesis-report/SKILL.md)
+
+[제출 Word](report/report.docx) · [제출 PDF](report/report.pdf) · [실행 스킬](.agents/skills/synthesis-report/SKILL.md) · [집필 규칙과 모델 출처](skill/synthesis-report/SKILL.md)
+
+## 새로 실행하기
+
+Windows PowerShell에서 저장소 루트로 이동해 OpenCode를 시작한다. 모델은 upstage/solar-pro4, 에이전트는 Build로 선택한다. 프로젝트 스킬은 .agents/skills에 포함되어 있다. 수동 복사는 필요 없다.
+
+1. 첫 메시지로 “synthesis-report 스킬을 호출해 줘”를 보낸다.
+2. 물질명을 요청하면 “아스피린”만 보낸다.
+3. 실행 로그의 VERIFIED 뒤에 표시된 runs/실행번호/report/report.docx를 연다. 저장소의 report/report.docx는 기존 제출 파일이다.
+
+동일한 파이프라인을 터미널에서 실행하려면 아래 한 줄을 사용한다. 아스피린을 입력받아 중성 SMILES를 결정하고 모델별 Python을 실행한다. 추가 물질은 아래의 별도 분석 절차를 참조한다.
+
+~~~powershell
+python run.py 아스피린
+~~~
+
+### 사전 환경
+
+- Python 3.11 이상과 python-docx, OpenCode와 Upstage Solar Pro 4 인증이 필요하다. 도구 실행 권한과 네트워크가 필요하며 모델 이용료가 발생할 수 있다. 저장소에 인증 정보, 모델 체크포인트, 상용 프로그램은 없다.
+- 기본 모델 폴더는 사용자 홈의 organic-synthesis다. 다른 위치는 SYNTH_MODELS로 지정한다. aizynthfinder, context_recommender, Parrot, drfp 하위에 각각 .venv/Scripts/python.exe와 아래의 가중치·데이터가 필요하다. RDKit, matplotlib, Pillow는 AiZynthFinder 환경에 설치한다.
+- MOPAC은 PATH 또는 사용자 AppData/Local/Programs/MOPAC* 아래에서 검색하며 MOPAC_EXE로 재정의할 수 있다. Discovery Studio 2025 bin/perl.bat는 DS_PERL로 재정의 가능하다. EPI Suite 파일은 C:/EPISUITE41/EXP_MBVP.DB에 둔다. 신규 PC에서 위 환경을 먼저 설치해야 한다.
+- 실행 실패 시 runs 아래 logs를 보고 환경을 수정한다. VERIFIED가 없는 실행은 제출에 사용하지 않는다. 다른 물질, 다른 첫 경로 또는 주요 후보 변화가 감지되면 아스피린 전용 해석을 적용하지 않고 중단한다.
+
+### 데이터가 만들어지는 과정
+
+실행마다 빈 디렉터리를 사용한다. 경로 탐색 통계는 전체 탐색 기준이고 routes.json은 선택된 경로만 담는다. 실제 예측과 계산 출력을 검증하고 표를 코드로 만든다. Solar Pro 4는 스킬과 이번 실행의 evidence.txt를 읽고 본문을 쓴다. 숫자와 형식을 확인해 빠진 쪽만 최대 5회 시도 내에서 다시 요청한다. JSON 직렬화는 Python이 수행한다. logs/writer-*.txt와 Word의 본문 24개가 일치하고 표와 그림을 검사한 다음 verified.json을 남긴다. 기계적 검사는 해석의 정확성까지 보장하지 않는다.
+
+inputs의 MOPAC 초기 좌표, 인용 자료, 과거 하네스 비교 집계는 고정 입력이다. 8쪽 하네스 결과는 당시 실험 기록이며 새 실행에서 Pi를 재호출하지 않는다. 이전 결과를 복사해 예측으로 쓰지 않는다. 제출 당시의 비교용 스킬은 legacy-writing.md에 보존했다.
+
+## 이전 제출본을 검산하는 방법
 
 OpenCode에서 upstage/solar-pro4가 SKILL.md와 evidence.txt를 읽고 본문을 작성했다. author.json은 호출 모델, 시각, 원문이다. solar.json은 JSON 형식만 정리한 결과다. 표와 그림은 별도 데이터이며 본문은 직접 편집하지 않는다. 문체나 오류는 스킬을 조정한 뒤 다시 생성한다. 실험을 수행하지 않았다.
 
@@ -11,7 +41,7 @@ $p='skill/synthesis-report/scripts'
 python "$p/word.py"
 ~~~
 
-새로 집필하려면 OpenCode에서 Upstage 인증을 완료하고 opencode models에 upstage/solar-pro4가 있는지 확인한 뒤 아래를 실행한다. 인증 정보는 저장소에 넣지 않는다. 이 명령은 스킬과 근거 파일을 모델에 전송한다. 문장과 페이지 수는 달라질 수 있다. 결과의 숫자와 표를 대조한 후 Word에서 PDF로 내보낸다.
+새로 집필하려면 OpenCode에서 Upstage 인증을 완료하고 opencode models에 upstage/solar-pro4가 있는지 확인한 뒤 아래를 실행한다. 인증 정보는 저장소에 넣지 않는다. 이 명령은 제출 당시의 스킬과 근거 파일을 모델에 전송한다. 문장과 페이지 수는 달라질 수 있다. 결과의 숫자와 표를 대조한 후 Word에서 PDF로 내보낸다.
 
 ~~~powershell
 python "$p/solar.py"
@@ -19,7 +49,7 @@ python "$p/word.py"
 ~~~
 
 ## 신규 물질과 모델 재실행
-저장소 전체를 별도 작업 폴더에 복사하고 skill/synthesis-report 폴더를 프로젝트의 .agents/skills 아래에도 복사한다. 프로젝트 루트에서 synthesis-report를 호출하고 물질명과 표준 SMILES를 입력한다. 에이전트가 다음 단계를 진행한다. 스크립트만으로 임의 물질의 문헌이나 화학적 적합성을 판단하지 않는다.
+저장소 전체를 별도 작업 폴더에 복사하고 skill/synthesis-report 폴더를 별도 분석용으로 보관한다. 프로젝트 루트에서 synthesis-report를 호출하고 물질명과 표준 SMILES를 입력한다. 에이전트가 다음 단계를 진행한다. 스크립트만으로 임의 물질의 문헌이나 화학적 적합성을 판단하지 않는다.
 
 1. 새 대상이면 비어 있는 results, report 폴더를 쓴다. 원본 예시의 표와 수치를 재사용하지 않는다. 모델별 저장소와 커밋은 SKILL.md와 results/versions.txt 참조. 가중치와 환경은 포함하지 않았다. 각 저장소의 문서대로 .venv를 구성한다. 테스트 환경은 AiZynthFinder와 DRFP Python 3.12, ASKCOS와 Parrot 3.8이다. 경로는 아래 $m 하위에 저장소 이름 그대로 둔다.
 2. AiZynthFinder의 공개 USPTO ONNX, 템플릿, 필터, ZINC 재고를 data/config.yml에 로컬 절대경로로 설정한다. ASKCOS는 app/resources/models/context/v1, Parrot은 outputs/Parrot_train_in_USPTO_Condition_enhance와 USPTO_condition_final 매핑 파일을 준비한다. Windows에서 Parrot 원본에는 results/parrot.patch를 git apply로 한 번 적용한다. DRFP data에 uspto_yields_above.csv, uspto_yields_below.csv가 필요하다.
@@ -61,3 +91,4 @@ python "$p/audit.py"
 python "$p/bonus.py"
 python "$p/word.py"
 ~~~
+
