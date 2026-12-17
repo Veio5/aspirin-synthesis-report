@@ -74,7 +74,7 @@ TOPICS=[
  ('기존 하네스 비교와 결론',['비교 설계','수치 보존과 분량','합성 후보와 검증 과제'])]
 def request(root,indices,attempt):
     topics={str(i+1):TOPICS[i][0]+' / '+' / '.join(TOPICS[i][1]) for i in indices}
-    msg='집필 모드. 첨부된 SKILL.md의 집필 규칙과 evidence.txt의 실제 근거로 다음 번호만 작성하라. 파일 조작 금지. 각 번호에 본문 세 개를 순서대로 작성. 매 줄 형식은 번호|첫 문단|둘째 문단|셋째 문단. JSON과 마크다운은 쓰지 않는다. '+json.dumps(topics,ensure_ascii=False)
+    msg='집필 모드. 첨부된 SKILL.md의 집필 규칙과 evidence.txt의 실제 근거로 다음 번호만 작성하라. 한국어 논문체로 각 문단을 마침표로 끝내라. 각 번호에 본문 세 개를 순서대로 작성. 매 줄 형식은 번호|첫 문단|둘째 문단|셋째 문단. JSON과 마크다운은 쓰지 않는다. '+json.dumps(topics,ensure_ascii=False)
     skill=root/'skill/synthesis-report/SKILL.md'
     cmd=[shutil.which('opencode'),'run','-m',MODEL,'--format','json',msg,'-f',str(skill),'-f',str((R/'evidence.txt').resolve())]
     env=dict(os.environ,OPENCODE_CONFIG_CONTENT=json.dumps({'permission':{'*':'deny'}}))
@@ -98,13 +98,20 @@ def compose(root):
         stamps.extend(times)
         for line in re.sub(r'\r?\n[ \t]*\|','|',raw).splitlines():
             cols=[x.strip() for x in line.strip().strip('|').split('|')]
+            if len(cols)==2 and cols[0].isdigit():
+                sentences=re.split(r'(?<=\.)\s+',cols[1])
+                if len(sentences)>=3:
+                    cols=[cols[0],sentences[0],sentences[1],' '.join(sentences[2:])]
             if len(cols)!=4 or not cols[0].isdigit():continue
             i=int(cols[0])-1
             if i not in todo:continue
             if i==2 and re.search(r'\d\s*(°|℃|K\b)',line):continue
             if i==3 and ('정확도' in line or 'DRFP' not in line):continue
-            if i==7 and 'Pi' not in line:continue
-            if any(not 20<=len(x)<=235 for x in cols[1:]):continue
+            if i==6 and ('O10' not in line or 'O3' not in line):continue
+            if i==7 and ('Pi' not in line or '황산' not in cols[3] or re.search(r'문단\s*수.{0,24}(다르|달랐|차이)|마지막에는|문단 수와',line)):continue
+            if any(not x.endswith('.') for x in cols[1:]):continue
+            if i==0 and '단순화' in line:continue
+            if any(not 16<=len(x)<=190 or x not in raw for x in cols[1:]):continue
             if any(v not in evidence for v in re.findall(r'\d+\.\d+',line)):continue
             found[i]={'heading':TOPICS[i][0],'lead':'','sections':list(zip(TOPICS[i][1],cols[1:]))}
         print('Validated pages',sorted(i+1 for i in found),flush=True)
@@ -112,5 +119,7 @@ def compose(root):
     save('solar.json',dict(title=TOPICS[0][0],pages=[found[i] for i in range(5)]))
     save('bonus.json',dict(pages=[found[i] for i in range(5,8)]))
     save('author.json',dict(model=MODEL,timestamps=stamps,raw_files='logs/writer-*.txt',skill_sha256=hashlib.sha256((root/'skill/synthesis-report/SKILL.md').read_bytes()).hexdigest()))
+
+
 
 
