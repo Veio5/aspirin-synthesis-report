@@ -85,7 +85,7 @@ def briefs():
        '아세틸 공급원별 전개 확률 '+str(data['경로 후보 및 전개 확률'])+'. 살리실산과 아세트산 무수물 1단계 경로 우선',
        '전개 확률은 실험 성공률과 다름. SynthEx 미실행'],
       ['ASKCOS v1. '+', '.join(str(j)+'위 '+t[2][j][1] for j in range(1,4))+'. 온도 단위 미확인. 순위와 성분을 이 순서 그대로 기재',
-       'Parrot 첫째 후보 '+t[2][4][1]+', 둘째 후보 '+t[2][5][1]+'. 온도 미예측',
+       'Parrot 첫째 후보 '+t[2][4][1].replace(' · ','과 ')+', 둘째 후보 '+t[2][5][1]+'. 온도 미예측',
        '두 모델 공통 황산. 물은 아세트산 무수물을 가수분해할 수 있어 황산만 명시된 후보 우선 검토. 물의 후처리 용도는 가설'],
       ['Yield-BERT의 Buchwald–Hartwig 및 Suzuki 전용 모델 적용 범위 밖인 페놀 아세틸화. 범용 모델은 검증 보류',
        'DRFP 지문과 최근접 이웃 5건의 평균으로 탐색적 수율 산출. '+str(t[3][1:4])+'. 시험 오차가 중앙값 기준선보다 커 참고용',
@@ -116,6 +116,8 @@ def write_page(root,i,brief):
     env=dict(os.environ,OPENCODE_CONFIG_CONTENT=json.dumps({'permission':{'*':'deny'}}))
     for attempt in range(1,6):
         msg='집필 모드. 첨부된 writing.md에 따라 evidence.txt의 세 항목을 순서대로 한 줄씩 총 세 줄의 한국어 본문으로 쓴다. 번호나 제목 없이 오직 본문 세 줄만 응답한다.'
+        if i==2:msg+=' 첫 줄은 ASKCOS 순위, 두 번째 줄은 Parrot의 첫 후보 황산과 물 및 두 번째 후보 황산, 세 번째 줄은 가수분해 해석이다. 두 번째 줄에 Parrot과 황산과 물이라는 표현을 포함한다.'
+        if i==3:msg+=' 첫 줄은 Yield-BERT, 두 번째 줄은 DRFP, 세 번째 줄은 문헌 조건만 다룬다.'
         if attempt>1:msg+=' 각 줄은 독립된 완전한 문장으로 끝내고 문단 사이에서만 줄을 바꾼다.'
         cmd=[shutil.which('opencode'),'run','-m',MODEL,'--format','json',msg]
         for f in [skill,skill.with_name('writing.md'),evidence.resolve()]:
@@ -149,4 +151,5 @@ def compose(root):
     save('solar.json',dict(title=TOPICS[0][0],pages=pages[:5]))
     save('bonus.json',dict(pages=pages[5:]))
     save('author.json',dict(model=MODEL,timestamps=[t for _,t in outputs],raw_files='logs/writer-*.txt',skill_sha256=hashlib.sha256((root/'skill/synthesis-report/SKILL.md').read_bytes()).hexdigest()))
+
 
