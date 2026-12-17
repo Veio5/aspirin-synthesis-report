@@ -76,7 +76,7 @@ def request(root,indices,attempt):
     topics={str(i+1):TOPICS[i][0]+' / '+' / '.join(TOPICS[i][1]) for i in indices}
     msg='집필 모드. 첨부된 SKILL.md의 집필 규칙과 evidence.txt의 실제 근거로 다음 번호만 작성하라. 한국어 논문체로 각 문단을 마침표로 끝내라. 각 번호에 본문 세 개를 순서대로 작성. 매 줄 형식은 번호|첫 문단|둘째 문단|셋째 문단. JSON과 마크다운은 쓰지 않는다. '+json.dumps(topics,ensure_ascii=False)
     skill=root/'skill/synthesis-report/SKILL.md'
-    cmd=[shutil.which('opencode'),'run','-m',MODEL,'--format','json',msg,'-f',str(skill),'-f',str((R/'evidence.txt').resolve())]
+    cmd=[shutil.which('opencode'),'run','-m',MODEL,'--format','json',msg,'-f',str(skill),'-f',str(skill.with_name('writing.md')),'-f',str((R/'evidence.txt').resolve())]
     env=dict(os.environ,OPENCODE_CONFIG_CONTENT=json.dumps({'permission':{'*':'deny'}}))
     proc=subprocess.run(cmd,capture_output=True,encoding='utf8',errors='replace',env=env,timeout=300)
     events=[json.loads(l) for l in proc.stdout.splitlines() if l.startswith('{')]
@@ -119,6 +119,7 @@ def compose(root):
     save('solar.json',dict(title=TOPICS[0][0],pages=[found[i] for i in range(5)]))
     save('bonus.json',dict(pages=[found[i] for i in range(5,8)]))
     save('author.json',dict(model=MODEL,timestamps=stamps,raw_files='logs/writer-*.txt',skill_sha256=hashlib.sha256((root/'skill/synthesis-report/SKILL.md').read_bytes()).hexdigest()))
+
 
 
 
