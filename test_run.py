@@ -21,9 +21,10 @@ class TestPipeline(TestCase):
                 with self.assertRaises(FileNotFoundError):
                     run.validate_route()
                 Path('results/evidence.txt').write_text('test')
-                with mock.patch.object(live,'request',return_value=('1|invalid',[])) as call:
+                Path('logs').mkdir()
+                with mock.patch.object(live.subprocess,'run',return_value=mock.Mock(stdout='')) as call:
                     with self.assertRaises(ValueError):
-                        live.compose(run.ROOT)
+                        live.write_page(run.ROOT,0,['a','b','c'])
                     self.assertEqual(call.call_count,5)
                 self.assertFalse(Path('verified.json').exists())
                 self.assertFalse(Path('report/report.docx').exists())
@@ -33,3 +34,4 @@ class TestPipeline(TestCase):
     def test_skill_matches(self):
         self.assertEqual((run.ROOT/'.agents/skills/synthesis-report/SKILL.md').read_bytes(),
                          (run.ROOT/'skill/synthesis-report/SKILL.md').read_bytes())
+

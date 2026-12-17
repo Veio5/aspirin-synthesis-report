@@ -72,55 +72,79 @@ TOPICS=[
  ('온도와 물질의 상태',['순물질의 상태','염화아세틸의 휘발','혼합물의 한계']),
  ('살리실산의 입체적 접근성',['충돌 검사','두 산소의 차이','정적 구조의 한계']),
  ('기존 하네스 비교와 결론',['비교 설계','수치 보존과 분량','합성 후보와 검증 과제'])]
-def request(root,indices,attempt):
-    topics={str(i+1):TOPICS[i][0]+' / '+' / '.join(TOPICS[i][1]) for i in indices}
-    msg='집필 모드. 첨부된 SKILL.md의 집필 규칙과 evidence.txt의 실제 근거로 다음 번호만 작성하라. 한국어 논문체로 각 문단을 마침표로 끝내라. 각 번호에 본문 세 개를 순서대로 작성. 매 줄 형식은 번호|첫 문단|둘째 문단|셋째 문단. JSON과 마크다운은 쓰지 않는다. '+json.dumps(topics,ensure_ascii=False)
+
+def briefs():
+    data=load(R/'evidence.txt')
+    t=data['표']
+    record=load(R/'audit.json')
+    return [
+      ['대상 아스피린. 선정 기준은 살리실산의 두 작용기 중 한 곳의 변화 추적 가능성',
+       '살리실산 + 아세트산 무수물 → 아스피린 + 아세트산. 페놀성 산소 아세틸화, 에스터 형성, 카복실기 유지',
+       '범위는 모델에 의한 합성 경로, 반응 조건, 수율 검토. 실제 합성 실험 없음'],
+      ['AiZynthFinder ZINC 재고 등재 경로 수 / 전체 경로 수 = '+t[1][1][2]+'. 등재와 실제 구매 가능성은 별개',
+       '아세틸 공급원별 전개 확률 '+str(data['경로 후보 및 전개 확률'])+'. 살리실산과 아세트산 무수물 1단계 경로 우선',
+       '전개 확률은 실험 성공률과 다름. SynthEx 미실행'],
+      ['ASKCOS v1 상위 세 후보 순위 '+str([r[1] for r in t[2][1:4]])+'. 온도 출력은 존재하지만 단위 미확인',
+       'Parrot 첫째 후보 '+t[2][4][1]+', 둘째 후보 '+t[2][5][1]+'. 온도 미예측',
+       '두 모델 공통 황산. 물은 아세트산 무수물을 가수분해할 수 있어 황산만 명시된 후보 우선 검토. 물의 후처리 용도는 가설'],
+      ['Yield-BERT의 Buchwald–Hartwig 및 Suzuki 전용 모델 적용 범위 밖인 페놀 아세틸화. 범용 모델은 검증 보류',
+       'DRFP 지문과 최근접 이웃 5건의 평균으로 탐색적 수율 산출. '+str(t[3][1:4])+'. 시험 오차가 중앙값 기준선보다 커 참고용',
+       data['비교 기준']+str(t[3][4:])],
+      ['아스피린 생성물에 대한 MOPAC PM7 구조 최적화와 부분전하 계산. '+str(t[4][-1]),
+       '생성물의 두 카보닐 탄소 부분전하 비교 '+str(t[4][1:3]),
+       '생성물의 전하만으로 전이 상태와 반응 속도, 선택성, 수율 판단 불가'],
+      ['EPI Suite 내장 실측 자료. 상압 25°C와 문헌 비교 온도 87.8°C 모두 순물질 살리실산과 아스피린은 고체, 아세트산 무수물은 액체. 아스피린 끓는점 미수록',
+       '대안 염화아세틸의 상압 끓는점 '+data['EPI 실측 MP BP 압력'][-1][2]+'°C. 문헌 비교 온도에서는 휘발 손실 우려',
+       '반응액 용해도 미측정. 순물질 상태로 석출 확정 불가. 문헌 온도는 황산 조건이 아님'],
+      ['중성 살리실산 RDKit MMFF 최저 에너지 구조 한 개. Discovery Studio의 원자 간 거리로 산소마다 탐침 500방향 충돌 검사',
+       '반경 1.4 Å 탐침의 충돌 없는 비율. 페놀 O10 및 카복실 OH의 O3 순서 '+str(data['살리실산 Discovery Studio 거리 계산, 탐침 1.4 Å, 충돌 없는 방향 비율']),
+       '단일 정적 구조의 접근성과 실제 반응성은 별개. 생성물의 MOPAC 전하와도 구분'],
+      ['과거 동일 스킬 비교. OpenCode와 Pi 각 1회. Pi가 OpenCode의 Solar 연결을 공유해 독립 비교에 한계',
+       f"기존 OpenCode 본문 {record['solar']['chars']}자, Pi {record['pi']['chars']}자. Pi만 탐색 수율값 누락. OpenCode 검수 전후 여섯 수치 유지",
+       '종합 결론. 살리실산과 아세트산 무수물의 단일 단계 경로 우선. 두 조건 모델 공통 황산 후보. 실제 분리 수율은 실험 검증 필요']]
+
+def write_page(root,i,brief):
+    import tempfile
     skill=root/'skill/synthesis-report/SKILL.md'
-    cmd=[shutil.which('opencode'),'run','-m',MODEL,'--format','json',msg,'-f',str(skill),'-f',str(skill.with_name('writing.md')),'-f',str((R/'evidence.txt').resolve())]
+    h,labels=TOPICS[i]
+    lines=[label+' — '+fact for label,fact in zip(labels,brief)]
+    text=h+'\n'+'\n'.join(lines)
+    folder=Path('logs')/str(i+1)
+    folder.mkdir(exist_ok=True)
+    evidence=folder/'evidence.txt'
+    evidence.write_text(text,encoding='utf8')
     env=dict(os.environ,OPENCODE_CONFIG_CONTENT=json.dumps({'permission':{'*':'deny'}}))
-    proc=subprocess.run(cmd,capture_output=True,encoding='utf8',errors='replace',env=env,timeout=300)
-    events=[json.loads(l) for l in proc.stdout.splitlines() if l.startswith('{')]
-    raw='\n'.join(e['part']['text'] for e in events if e['type']=='text')
-    Path(f'logs/writer-{attempt}.txt').write_text(raw,encoding='utf8')
-    print('Solar',attempt,'characters',len(raw),flush=True)
-    if any(e.get('error',{}).get('data',{}).get('statusCode') in (401,403) for e in events):
-        raise RuntimeError('Check Upstage authentication in OpenCode')
-    return raw, [e['timestamp'] for e in events if e['type']=='text']
+    for attempt in range(1,6):
+        msg='집필 모드. 첨부된 writing.md에 따라 evidence.txt의 세 항목을 순서대로 한 줄씩 총 세 줄의 한국어 본문으로 쓴다. 번호나 제목 없이 오직 본문 세 줄만 응답한다.'
+        if attempt>1:msg+=' 각 줄은 독립된 완전한 문장으로 끝내고 문단 사이에서만 줄을 바꾼다.'
+        cmd=[shutil.which('opencode'),'run','-m',MODEL,'--format','json',msg]
+        for f in [skill,skill.with_name('writing.md'),evidence.resolve()]:
+            cmd+=['-f',str(f)]
+        proc=subprocess.run(cmd,capture_output=True,encoding='utf8',errors='replace',env=env,timeout=240)
+        events=[json.loads(l) for l in proc.stdout.splitlines() if l.startswith('{')]
+        raw='\n'.join(e['part']['text'] for e in events if e['type']=='text')
+        Path(f'logs/writer-{i+1}-{attempt}.txt').write_text(raw,encoding='utf8')
+        if any(e.get('error',{}).get('data',{}).get('statusCode') in (401,403) for e in events):
+            raise RuntimeError('Check Upstage authentication in OpenCode')
+        parts=[re.sub(r'^\s*(?:[-*]|[123][.)])\s+','',s).strip() for s in raw.splitlines() if s.strip()]
+        if len(parts)!=3 and len(parts)==1:
+            parts=re.split(r'(?<=\.)\s+',parts[0])
+        if len(parts)!=3 or any(not 15<=len(p)<=190 or not p.endswith('.') for p in parts):continue
+        if any(n not in text for n in re.findall(r'\d+\.\d+',raw)):continue
+        if re.search('지시문|작성해|집필|문단|소제목|서술한다|메틸 살리실산|단순화된다|정확도',raw):continue
+        if i==2 and ('ASKCOS' not in parts[0] or 'Parrot' not in raw or '황산' not in raw or '°' in raw or '황산과 물' in parts[0]):continue
+        if i==3 and ('DRFP' not in raw or '수율' not in raw):continue
+        if i==6 and ('O10' not in raw or 'O3' not in raw):continue
+        if i==7 and ('Pi' not in raw or '황산' not in parts[2]):continue
+        print('Solar page',i+1,'OK attempt',attempt,flush=True)
+        return {'heading':h,'lead':'','sections':list(zip(labels,parts))},[e['timestamp'] for e in events if e['type']=='text']
+    raise ValueError(f'Solar page {i+1} failed validation; inspect logs')
 
 def compose(root):
-    found={}
-    stamps=[]
-    evidence=(R/'evidence.txt').read_text(encoding='utf8')
-    for attempt in range(1,6):
-        todo=[i for i in range(8) if i not in found]
-        if not todo:break
-        raw,times=request(root,todo,attempt)
-        stamps.extend(times)
-        for line in re.sub(r'\r?\n[ \t]*\|','|',raw).splitlines():
-            cols=[x.strip() for x in line.strip().strip('|').split('|')]
-            if len(cols)==2 and cols[0].isdigit():
-                sentences=re.split(r'(?<=\.)\s+',cols[1])
-                if len(sentences)>=3:
-                    cols=[cols[0],sentences[0],sentences[1],' '.join(sentences[2:])]
-            if len(cols)!=4 or not cols[0].isdigit():continue
-            i=int(cols[0])-1
-            if i not in todo:continue
-            if i==2 and re.search(r'\d\s*(°|℃|K\b)',line):continue
-            if i==3 and ('정확도' in line or 'DRFP' not in line):continue
-            if i==6 and ('O10' not in line or 'O3' not in line):continue
-            if i==7 and ('Pi' not in line or '황산' not in cols[3] or re.search(r'문단\s*수.{0,24}(다르|달랐|차이)|마지막에는|문단 수와',line)):continue
-            if any(not x.endswith('.') for x in cols[1:]):continue
-            if i==0 and '단순화' in line:continue
-            if any(not 16<=len(x)<=190 or x not in raw for x in cols[1:]):continue
-            if any(v not in evidence for v in re.findall(r'\d+\.\d+',line)):continue
-            found[i]={'heading':TOPICS[i][0],'lead':'','sections':list(zip(TOPICS[i][1],cols[1:]))}
-        print('Validated pages',sorted(i+1 for i in found),flush=True)
-    check(len(found)==8,'Solar prose incomplete. Inspect logs/writer-*.txt')
-    save('solar.json',dict(title=TOPICS[0][0],pages=[found[i] for i in range(5)]))
-    save('bonus.json',dict(pages=[found[i] for i in range(5,8)]))
-    save('author.json',dict(model=MODEL,timestamps=stamps,raw_files='logs/writer-*.txt',skill_sha256=hashlib.sha256((root/'skill/synthesis-report/SKILL.md').read_bytes()).hexdigest()))
-
-
-
-
-
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outputs=list(pool.map(lambda pair:write_page(root,*pair),enumerate(briefs())))
+    pages=[page for page,_ in outputs]
+    save('solar.json',dict(title=TOPICS[0][0],pages=pages[:5]))
+    save('bonus.json',dict(pages=pages[5:]))
+    save('author.json',dict(model=MODEL,timestamps=[t for _,t in outputs],raw_files='logs/writer-*.txt',skill_sha256=hashlib.sha256((root/'skill/synthesis-report/SKILL.md').read_bytes()).hexdigest()))
