@@ -1,4 +1,4 @@
-﻿"""Per-user Windows installer, invoked with managed Python 3.12."""
+"""Per-user Windows installer, invoked with managed Python 3.12."""
 import concurrent.futures, getpass, hashlib, json, os, shutil, subprocess, sys, tarfile, time, zipfile
 from pathlib import Path
 
@@ -57,6 +57,10 @@ def put(stream,target):
     temp=target.with_suffix(target.suffix+'.tmp')
     with temp.open('wb') as out:
         shutil.copyfileobj(stream,out)
+    # The interactive OpenCode launcher may already be running on Windows.
+    if target == OPENCODE and target.is_file() and digest(temp) == digest(target):
+        temp.unlink()
+        return
     temp.replace(target)
 
 def unzip(name,folder,prefix='',strip=True):
