@@ -119,13 +119,40 @@ def install_assets():
 
 def py(name):return MODELS/name/'.venv/Scripts/python.exe'
 
+def requirements(req):
+    from stock import download
+    pins=json.loads((HERE/'wheels.json').read_text())
+    folder=BASE/'wheels'
+    folder.mkdir(exist_ok=True)
+    lines=[]
+    for line in (HERE/(req+'.txt')).read_text(encoding='utf-8-sig').splitlines():
+        meta=pins.get(line.strip())
+        if not meta:
+            lines.append(line)
+            continue
+        wheel=folder/meta['url'].split('/')[-1]
+        if not valid(wheel,meta):
+            tmp=wheel.with_suffix('.partial')
+            for attempt in range(2):
+                download(tmp,meta['url'],meta['size'],line,4*1024*1024)
+                if valid(tmp,meta):
+                    tmp.replace(wheel)
+                    break
+                tmp.unlink()
+            else:raise RuntimeError('Wheel integrity failure: '+line)
+        lines.append(wheel.as_uri())
+    spec=folder/(req+'.txt')
+    spec.write_text(chr(10).join(lines)+chr(10),encoding='utf8')
+    return spec
+
 def packages():
     for name,req,v in [('main','main','3.12.11'),('drfp','drfp','3.12.11'),('aizynthfinder','az','3.12.11'),('context_recommender','context_recommender','3.8.20'),('Parrot','Parrot','3.8.20')]:
         print('[environment]',name,flush=True)
         if not py(name).exists():
             subprocess.run([UV,'venv','--managed-python','--python',v,py(name).parents[1]],check=True)
+        spec=requirements(req)
         for trial in range(3):
-            rc=subprocess.call([UV,'pip','install','-q','--no-deps','--python',py(name),'-r',HERE/(req+'.txt')])
+            rc=subprocess.call([UV,'pip','install','-q','--no-deps','--python',py(name),'-r',spec])
             if not rc:break
         else:raise RuntimeError('Dependency install failed: '+name)
         if name in ('drfp','aizynthfinder'):

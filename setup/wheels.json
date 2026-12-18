@@ -1,0 +1,27 @@
+{
+  "tensorflow-cpu==2.7.4": {
+    "url": "https://files.pythonhosted.org/packages/ed/a6/fcde38ed40179efe3d479b87314907533946ecc86c14a37ad7cf83efad2a/tensorflow_cpu-2.7.4-cp38-cp38-win_amd64.whl",
+    "size": 242953090,
+    "sha256": "23d648b0b52e3f349741f1830c318006f0d61d444d3e5861b0d3084977f38592"
+  },
+  "torch==1.13.1": {
+    "url": "https://files.pythonhosted.org/packages/a6/41/122f37c99422566ea74b9cce90eb9218f5e8fb2582466da220f95842a0a0/torch-1.13.1-cp38-cp38-win_amd64.whl",
+    "size": 162612053,
+    "sha256": "5e1e722a41f52a3f26f0c4fcec227e02c6c42f7c094f32e49d4beef7d1e213ea"
+  },
+  "scipy==1.7.3": {
+    "url": "https://files.pythonhosted.org/packages/b9/23/8c13a8973f5f695577f396fc2a6a920d00e91727bff173c48d03d1732a78/scipy-1.7.3-cp38-cp38-win_amd64.whl",
+    "size": 34227804,
+    "sha256": "7edd9a311299a61e9919ea4192dd477395b50c014cdc1a1ac572d7c27e2207fa"
+  },
+  "scipy==1.4.1": {
+    "url": "https://files.pythonhosted.org/packages/f8/b9/98a75846fdda3756ce75705b518dde4c599ba419d11415ce3fe1ebc4a885/scipy-1.4.1-cp38-cp38-win_amd64.whl",
+    "size": 31011871,
+    "sha256": "2cce3f9847a1a51019e8c5b47620da93950e58ebc611f13e0d11f4980ca5fecb"
+  },
+  "rdkit==2022.9.5": {
+    "url": "https://files.pythonhosted.org/packages/e7/7c/2462225202c6e26f0daafba43907126ebe57f18d1cf9fb8d79e91b3cdd76/rdkit-2022.9.5-cp38-cp38-win_amd64.whl",
+    "size": 20474677,
+    "sha256": "f47888fbc0c36a92fbfa7fe917d27f79600e7434a4ada3160dfe8a1ccd3af8ed"
+  }
+}
