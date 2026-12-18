@@ -1,4 +1,4 @@
-﻿"""Assemble evidence only from this run and ask Solar for prose, never JSON."""
+"""Assemble evidence only from this run and ask Solar for prose, never JSON."""
 import csv,json,re,os,shutil,subprocess,math,hashlib,time
 from pathlib import Path
 R=Path('results')
@@ -60,7 +60,7 @@ def prepare(root,stats):
     save('comparison.json',load(root/'inputs/historical-comparison.json'))
     data={'반응':rx,'경로 후보 및 전개 확률':alternatives,'표':tables,'비교 기준':'문헌 [1] Ni et al. 이온성 액체 촉매, 87.8°C, 35.3분, 살리실산과 무수물 1:3. 황산 조건과 구분.',
           'EPI 실측 MP BP 압력':[x[1:5] for x in epi],
-          '살리실산 Discovery Studio 거리 계산, 탐침 1.4 Å, 충돌 없는 방향 비율':{x['oxygen']:str(round(100*int(x['free'])/500,1))+'%' for x in [ds[1],ds[4]]},
+          '살리실산 거리 계산, 탐침 1.4 Å, 충돌 없는 방향 비율':{x['oxygen']:str(round(100*int(x['free'])/500,1))+'%' for x in [ds[1],ds[4]]},
           '이전 제출 당시 하네스 비교 (이번 실행과 별도)':{'OpenCode':audit['solar'],'Pi':audit['pi'],'OpenCode 검수':audit['review']}}
     (R/'evidence.txt').write_text(json.dumps(data,ensure_ascii=False),encoding='utf8')
 TOPICS=[
@@ -76,6 +76,9 @@ TOPICS=[
 def briefs():
     data=load(R/'evidence.txt')
     t=data['표']
+    methods=load(R/'methods.json')
+    geometry='Discovery Studio' if methods['distance']=='BIOVIA' else 'Python math.dist'
+    props='EPI Suite 내장 실측 자료' if methods['epi']=='installed' else '기존 EPI Suite 실측 자료의 저장값'
     record=load(R/'audit.json')
     return [
       ['대상 아스피린. 선정 기준은 살리실산의 두 작용기 중 한 곳의 변화 추적 가능성',
@@ -93,11 +96,11 @@ def briefs():
       ['아스피린 생성물에 대한 MOPAC PM7 구조 최적화와 부분전하 계산. '+str(t[4][-1]),
        '생성물의 두 카보닐 탄소 부분전하 비교 '+str(t[4][1:3]),
        '생성물의 전하만으로 전이 상태와 반응 속도, 선택성, 수율 판단 불가'],
-      ['EPI Suite 내장 실측 자료. 상압 25°C와 문헌 비교 온도 87.8°C 모두 순물질 살리실산과 아스피린은 고체, 아세트산 무수물은 액체. 아스피린 끓는점 미수록',
+      [props+'. 상압 25°C와 문헌 비교 온도 87.8°C 모두 순물질 살리실산과 아스피린은 고체, 아세트산 무수물은 액체. 아스피린 끓는점 미수록',
        '대안 염화아세틸의 상압 끓는점 '+data['EPI 실측 MP BP 압력'][-1][2]+'°C. 문헌 비교 온도에서는 휘발 손실 우려',
        '반응액 용해도 미측정. 순물질 상태로 석출 확정 불가. 문헌 온도는 황산 조건이 아님'],
-      ['살리실산 RDKit MMFF 최저 에너지 구조 한 개. Discovery Studio의 원자 간 거리로 산소마다 탐침 500방향 충돌 검사',
-       '반경 1.4 Å 탐침의 충돌 없는 비율. 페놀 O10 및 카복실 OH의 O3 순서 '+str(data['살리실산 Discovery Studio 거리 계산, 탐침 1.4 Å, 충돌 없는 방향 비율']),
+      ['살리실산 RDKit MMFF 최저 에너지 구조 한 개. '+geometry+' 원자 간 거리로 산소마다 탐침 500방향 충돌 검사',
+       '반경 1.4 Å 탐침의 충돌 없는 비율. 페놀 O10 및 카복실 OH의 O3 순서 '+str(data['살리실산 거리 계산, 탐침 1.4 Å, 충돌 없는 방향 비율']),
        '단일 정적 구조의 접근성과 실제 반응성은 별개. 생성물의 MOPAC 전하와도 구분'],
       ['과거 동일 스킬 비교. OpenCode와 Pi 각 1회. Pi가 OpenCode의 Solar 연결을 공유해 독립 비교에 한계',
        f"기존 OpenCode 본문 {record['solar']['chars']}자, Pi {record['pi']['chars']}자. Pi만 탐색 수율값 누락. OpenCode 검수 전후 여섯 수치 유지",
@@ -159,6 +162,3 @@ def compose(root):
     save('solar.json',dict(title=TOPICS[0][0],pages=pages[:5]))
     save('bonus.json',dict(pages=pages[5:]))
     save('author.json',dict(model=MODEL,timestamps=[t for _,t in outputs],raw_files='logs/writer-*.txt',skill_sha256=hashlib.sha256((root/'skill/synthesis-report/SKILL.md').read_bytes()).hexdigest()))
-
-
-

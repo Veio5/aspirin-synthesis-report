@@ -2,26 +2,31 @@
 
 [제출 Word](report/report.docx) · [제출 PDF](report/report.pdf) · [실행 스킬](.agents/skills/synthesis-report/SKILL.md) · [집필 규칙과 모델 출처](skill/synthesis-report/SKILL.md)
 
-## 새로 실행하기
+## Windows에서 처음 실행하기
 
-Windows PowerShell에서 저장소 루트로 이동해 OpenCode를 시작한다. 모델은 upstage/solar-pro4, 에이전트는 Build로 선택한다. 프로젝트 스킬은 .agents/skills에 포함되어 있다. 수동 복사는 필요 없다.
+아스피린 재현용이다. Windows 10/11 x64에서 GitHub의 **Code → Download ZIP**으로 받은 뒤 압축을 풀고 쓰기 가능한 짧은 경로(예: D:\aspirin)에 둔다. Git, Python, Node, Word, OpenCode를 따로 설치할 필요가 없다. Word 문서를 열 때는 DOCX 뷰어가 필요하다.
 
-1. 첫 메시지로 “synthesis-report 스킬을 호출해 줘”를 보낸다.
-2. 물질명을 요청하면 “아스피린”만 보낸다.
-3. 실행 로그의 VERIFIED 뒤에 표시된 runs/실행번호/report/report.docx를 연다. 저장소의 report/report.docx는 기존 제출 파일이다.
+**가장 간단한 방법**은 START.cmd를 더블클릭하는 것이다. 초기 설치 뒤 아스피린 분석과 Solar Pro 4 집필이 시작된다. 완료 시 VERIFIED 뒤의 runs/실행번호/report/report.docx가 이번 결과이다. 루트의 report 폴더에는 최초 제출본이 있다.
 
-동일한 파이프라인을 터미널에서 실행하려면 아래 한 줄을 사용한다. 아스피린을 입력받아 중성 SMILES를 결정하고 모델별 Python을 실행한다. 추가 물질은 아래의 별도 분석 절차를 참조한다.
+**교수님이 직접 스킬을 호출하는 경우**에는 OPEN-SKILL.cmd를 더블클릭한다. 동일한 자동 설치 후 OpenCode가 열린다. 첫 메시지에 “synthesis-report 스킬을 호출해 줘”, 다음 메시지에 “아스피린”을 입력한다. 작업 폴더의 명령 실행 허용을 묻는 경우에는 실행 명령을 확인한다.
+
+- 인증이 없다면 [Upstage Console](https://console.upstage.ai/)에서 발급한 본인의 API 키를 설치 후 표시되는 비공개 입력란에 입력한다. 입력 내용은 화면에 표시되지 않는다. 이 실행기는 키를 프로젝트에 저장하지 않는다. 기존 OpenCode Upstage 로그인 또는 UPSTAGE_API_KEY도 사용할 수 있다. 키를 채팅이나 GitHub에 올리지 않는다. Solar Pro 4 사용 권한과 잔액이 필요하며 페이지별 집필·재시도에 따라 호출 비용이 발생한다.
+- 첫 실행은 수 GB의 다운로드 및 설치가 필요하다. 여유 공간 15GB 이상을 권장한다. PyPI, GitHub, GitLab, Zenodo, Figshare, Google Drive, Dropbox, npm, Upstage 연결이 필요하다. 학교 보안 정책으로 스크립트 또는 외부 다운로드가 차단되면 관리자에게 문의한다.
+- 저장 위치는 %LOCALAPPDATA%\AspirinLab\v1 이다. 전용 uv, Python 3.8.20/3.12.11, 가상환경 5개, OpenCode, MOPAC, 예측 모델 코드와 가중치를 설치한다. 윈도우 기본 curl.exe와 tar.exe, PowerShell을 사용한다. 기존 Python과 시스템 PATH에는 설치하지 않는다. 설치가 중단되면 같은 실행기를 다시 연다. 손상된 설치를 재검사하려면 아래 설치 전용 명령을 사용한다.
+- 실제 실행 모델은 AiZynthFinder, ASKCOS v1, Parrot 및 DRFP 기반 별도 회귀다. SynthEx 및 Yield-BERT는 이번 경로에 쓰이지 않아 설치하지 않는다. 최신 버전으로 자동 변경하지 않으며 배포 파일의 출처와 SHA-256은 [assets.json](setup/assets.json)에 있다. 각 프로그램은 해당 배포처의 라이선스를 따른다.
+- **자동 설치 모드의 추가 분석**은 MOPAC PM7을 새로 계산한다. EPI Suite와 Discovery Studio 설치나 이용약관 동의를 대신하지 않는다. EPI Suite의 기존 실측 5개 레코드(inputs/epi-reference.json)를 사용하고, Discovery Studio에서 사용한 구면 탐침 검사를 Python으로 다시 계산한다. 보고서 6~7쪽의 출처와 results/methods.json에서 구분할 수 있다. 과거 하네스 비교 역시 기록을 사용한다. 두 응용 프로그램을 이미 보유한 원래 분석 환경에서는 아래의 수동 실행 경로로 직접 계산할 수 있다.
+
+### 설치만 실행하기
 
 ~~~powershell
-python run.py 아스피린
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File setup/start.ps1 -InstallOnly
 ~~~
 
-### 사전 환경
+설치만으로는 Solar에 요청을 보내지 않는다. 다른 캐시 위치는 ASPIRIN_HOME 환경변수로 지정한다. 파일 다운로드 오류가 계속되면 setup/assets.json의 공식 URL과 해시를 확인한다. 설치가 확인된 후 다시 실행하면 이미 준비된 환경을 사용한다.
 
-- Python 3.11 이상과 python-docx, OpenCode와 Upstage Solar Pro 4 인증이 필요하다. 도구 실행 권한과 네트워크가 필요하며 모델 이용료가 발생할 수 있다. 저장소에 인증 정보, 모델 체크포인트, 상용 프로그램은 없다.
-- 기본 모델 폴더는 사용자 홈의 organic-synthesis다. 다른 위치는 SYNTH_MODELS로 지정한다. aizynthfinder, context_recommender, Parrot, drfp 하위에 각각 .venv/Scripts/python.exe와 아래의 가중치·데이터가 필요하다. RDKit, matplotlib, Pillow는 AiZynthFinder 환경에 설치한다.
-- MOPAC은 PATH 또는 사용자 AppData/Local/Programs/MOPAC* 아래에서 검색하며 MOPAC_EXE로 재정의할 수 있다. Discovery Studio 2025 bin/perl.bat는 DS_PERL로 재정의 가능하다. EPI Suite 파일은 C:/EPISUITE41/EXP_MBVP.DB에 둔다. 신규 PC에서 위 환경을 먼저 설치해야 한다.
-- 실행 실패 시 runs 아래 logs를 보고 환경을 수정한다. VERIFIED가 없는 실행은 제출에 사용하지 않는다. 다른 물질, 다른 첫 경로 또는 주요 후보 변화가 감지되면 아스피린 전용 해석을 적용하지 않고 중단한다.
+### 기존 수동 설치 환경에서 실행하기
+
+이전 방식인 python run.py 아스피린도 유지했다. Python 3.11 이상과 python-docx, OpenCode Upstage 인증, 사용자 홈의 organic-synthesis 아래 모델별 .venv 환경과 체크포인트, MOPAC이 필요하다. SYNTH_MODELS, MOPAC_EXE, DS_PERL로 경로를 지정할 수 있다. 수동 모드에서는 EPI Suite DB와 BIOVIA Perl이 있으면 직접 사용한다.
 
 ### 데이터가 만들어지는 과정
 
@@ -91,4 +96,3 @@ python "$p/audit.py"
 python "$p/bonus.py"
 python "$p/word.py"
 ~~~
-

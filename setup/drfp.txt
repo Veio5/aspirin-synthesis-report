@@ -1,0 +1,5 @@
+colorama==0.4.6
+numpy==2.2.2
+pillow==11.1.0
+rdkit==2024.9.4
+tqdm==4.67.1

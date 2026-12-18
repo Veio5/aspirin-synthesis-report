@@ -1,4 +1,4 @@
-﻿"""Run fresh predictions in a unique working directory. No fallback to submitted results."""
+"""Run fresh predictions in a unique working directory. No fallback to submitted results."""
 from pathlib import Path
 import os, sys, subprocess, shutil, json, ast, datetime, hashlib, uuid, zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -42,8 +42,17 @@ def validate_route():
 def extras(az,mopac,perl):
     shutil.copyfile(ROOT/'inputs/aspirin.mop','results/aspirin.mop')
     run('mopac',mopac,'aspirin.mop',cwd='results')
-    run('epi_geometry',az,S/'prepare.py')
-    run('discovery',perl,S/'access.pl')
+    portable=os.getenv('ASPIRIN_PORTABLE')=='1'
+    use_db=not portable and Path('C:/EPISUITE41/EXP_MBVP.DB').is_file()
+    use_ds=not portable and perl.is_file()
+    if not use_db:
+        shutil.copyfile(ROOT/'inputs/epi-reference.json','results/epi.json')
+    write('results/methods.json', {'epi':'installed' if use_db else 'reference','distance':'BIOVIA' if use_ds else 'Python'})
+    run('epi_geometry',az,S/'prepare.py','--geometry-only' if not use_db else '--database')
+    if use_ds:
+        run('discovery',perl,S/'access.pl')
+    else:
+        run('distance_python',sys.executable,S/'access.py')
     run('plot',az,S/'plot.py')
 
 def verify():
@@ -68,7 +77,7 @@ def main():
     for m in ['context_recommender','Parrot']:python_for(m)
     mopac=os.getenv('MOPAC_EXE') or shutil.which('mopac') or next((Path.home()/'AppData/Local/Programs').glob('MOPAC*/*/bin/mopac.exe'),None)
     perl=Path(os.getenv('DS_PERL','C:/Program Files/BIOVIA/Discovery Studio 2025/bin/perl.bat'))
-    require(mopac and Path(mopac).is_file() and perl.is_file(),'Missing MOPAC_EXE or DS_PERL')
+    require(mopac and Path(mopac).is_file(),'Missing MOPAC_EXE')
     require(shutil.which('opencode'),'OpenCode not found')
     work=ROOT/'runs'/(datetime.datetime.now().strftime('%Y%m%d-%H%M%S-')+uuid.uuid4().hex[:6])
     work.mkdir(parents=True)
@@ -95,4 +104,3 @@ def main():
 
 if __name__=='__main__':
     main()
-

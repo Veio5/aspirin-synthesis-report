@@ -1,0 +1,11 @@
+{
+  "c1_dict.pickle": "58826aab3a9afbc14416dbe73854f020e24bda15399ac5cf6e71e43cd212a49c",
+  "ehs_solvent_scores.csv": "a9498cff0dca0c8099d33fe5517eb47d5f3b2501e98cdc86d432b6a2153fd313",
+  "model.json": "7d8de232ead79f5612255c05d57035a4d457662f056c3004fcff0fc6ddbc425f",
+  "r1_dict.pickle": "5d104f329e310d8669d2239212c01b850da6e11edc08106370e17e21752fe9b0",
+  "r2_dict.pickle": "7dbe4afe1536305583aa76907dcc390cf27a238836a978a3578d9d496e0393d3",
+  "s1_dict.pickle": "6a76a5e8f068f3b8ddb1882a49fc8d88afee36eb11a3a56fa38b33b7efce080e",
+  "s2_dict.pickle": "7f0e012fde0ef995c1bd1fb06b4be83cbb4ef89810fbf648abf42c062dc5af00",
+  "weights.h5": "35956b83e42748e229579dcedf9b485788f0b9b3076686868770cf247f610b6f",
+  "USPTO_condition_alldata_idx.pkl": "aa8c4327b7a3729039cdba40e58ed51243a430f9f10aea67a2be552c0ce899f4"
+}

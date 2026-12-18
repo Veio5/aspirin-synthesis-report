@@ -1,4 +1,4 @@
-﻿import json,pathlib
+import json,pathlib
 from docx import Document
 from docx.shared import Pt,Cm,RGBColor
 from docx.oxml import OxmlElement
@@ -40,6 +40,9 @@ if P('results/bonus.json').exists():
  ex=json.loads(P('results/bonus.json').read_text(encoding='utf8'))['pages']
  epi=json.loads(P('results/epi.json').read_text())
  audit=json.loads(P('results/audit.json').read_text())
+ methods=json.loads(P('results/methods.json').read_text()) if P('results/methods.json').exists() else {'epi':'installed','distance':'BIOVIA'}
+ epi_source='EPI Suite 4.11   /   EXP_MBVP.DB' if methods['epi']=='installed' else 'EPI Suite 4.11 기존 실측 자료   /   저장값 사용'
+ dist_source='BIOVIA Discovery Studio 2025   /   MdmDiscoveryScript' if methods['distance']=='BIOVIA' else 'RDKit · Python math.dist   /   구면 탐침 거리 계산'
  ds=list(csv.DictReader(open('results/ds.csv')))
  for i,x in enumerate(ex):
   d.add_page_break()
@@ -62,9 +65,5 @@ if P('results/bonus.json').exists():
    table(rows);put('공백 포함 본문 기준   ·   문단당 100~150자   ·   지정한 여섯 수치의 문자열 일치 여부',9,gray,before=6)
   for h,v in x['sections']:
    put(h,11.5,teal,True,after=3,before=5);put(v,10.5,after=4)
-  put(['EPI Suite 4.11   /   EXP_MBVP.DB   ·   results/epi.json   ·   비교 온도 출처 [1]','BIOVIA Discovery Studio 2025   /   MdmDiscoveryScript   ·   results/salicyl.mol, ds.csv','Solar Pro 4   /   OpenCode 1.19.6 · Pi 1.10.0   /   results/audit.json, comparison.json'][i],9,gray,before=5)
+  put([epi_source+'   ·   results/epi.json   ·   비교 온도 출처 [1]',dist_source+'   ·   results/salicyl.mol, ds.csv','Solar Pro 4   /   OpenCode 1.19.6 · Pi 1.10.0   /   results/audit.json, comparison.json'][i],9,gray,before=5)
 d.core_properties.author='Solar Pro 4';d.core_properties.title=a['title'];d.save('report/report.docx')
-
-
-
-

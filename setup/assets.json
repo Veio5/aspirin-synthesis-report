@@ -1,0 +1,55 @@
+{
+  "ask.tar.gz": {
+    "url": "https://dl.dropboxusercontent.com/scl/fi/97g21iqzxz4gw4l83xjye/v1.tar.gz?rlkey=orny64sno8kd3cbspgbs53qd0&dl=1",
+    "sha256": "409d8be4a95bac701021e799d3c4af1b65fcf7e993b09d00402b114fd59426ce"
+  },
+  "az.zip": {
+    "url": "https://codeload.github.com/MolecularAI/aizynthfinder/zip/21ff546d5f22331b078390a2f12dc04defc3f39c",
+    "sha256": "aa75993f74107b8ff3fb313ce20e0924aeecfdb60e9c121a9c0eb46b2aa72164"
+  },
+  "mopac.zip": {
+    "url": "https://github.com/openmopac/mopac/releases/download/v23.2.6/mopac-23.2.6-win.zip",
+    "sha256": "7a6ff27cfd3b7653ca6c60798bba6a0bbd36c9a65d3e18efb0975ab7f3d97da5"
+  },
+  "ask.zip": {
+    "url": "https://gitlab.com/mlpds_mit/askcosv2/context_recommender/-/archive/d3422bf7681d6dd62abec214ac2ddbb319d6031f/context_recommender-d3422bf7681d6dd62abec214ac2ddbb319d6031f.zip",
+    "sha256": "168cdb79efa66721f03058cbc062891b9fde570ca2e88da9acdbb5fec986a3b3"
+  },
+  "parrot.zip": {
+    "url": "https://codeload.github.com/wangxr0526/Parrot/zip/0fb2325567e21011589641544e32427c8244e2a9",
+    "sha256": "4e22940d6a58532cefaf3d55f9b45648b26122caef70e3410e6ebea763637c40"
+  },
+  "drfp.zip": {
+    "url": "https://codeload.github.com/reymond-group/drfp/zip/f3b713446a3c869d56d1f40ae4884e5ade796c83",
+    "sha256": "93adb1be3a940937799e4848d0c277802c9af4ba6e56cbeed346c354a56cdcc6"
+  },
+  "parrot-model.zip": {
+    "url": "https://drive.usercontent.google.com/download?id=1gFV2KdVKaLCTeb3nrzopyYHXbM0G_cr_&export=download&confirm=t",
+    "sha256": "ecd8d06cf76a66f8d59cc0259d90f9a8083f0851ff693fda4d09554b8b35610c"
+  },
+  "uspto_model.onnx": {
+    "url": "https://zenodo.org/records/7797465/files/uspto_model.onnx",
+    "sha256": "bd0a3cb74cd7068de474c8fb789a00a66bc42c75636d66510ccac585ebe928f8"
+  },
+  "uspto_filter_model.onnx": {
+    "url": "https://zenodo.org/records/7797465/files/uspto_filter_model.onnx",
+    "sha256": "ad29aa32bdfcbe37065045546493806cf04899c55386c438905d83fb14bb6320"
+  },
+  "uspto_templates.csv.gz": {
+    "url": "https://zenodo.org/records/7341155/files/uspto_unique_templates.csv.gz",
+    "sha256": "a4f1945e90cfa195538320833d68aed38f14e2fcc2f8afb5d958bc920edcafbe"
+  },
+  "zinc_stock.hdf5": {
+    "url": "https://ndownloader.figshare.com/files/23086469",
+    "sha256": "99d39a6f807c3e815487500bafc2b4a9dc66a31af189e3b1776874fb0d4a188d"
+  },
+  "opencode.tgz": {
+    "url": "https://registry.npmjs.org/opencode-windows-x64/-/opencode-windows-x64-1.19.6.tgz",
+    "sha256": "193569560a6e3fbb2977737ac3a7b7a05b7f262dec9bef29974967ffdacb1d7a"
+  },
+  "parrot-index.bin": {
+    "url": "https://drive.usercontent.google.com/download?id=1aX70qzZrJ9TZ9KpqnvUVR8WBxiTwXOsI&export=download&confirm=t",
+    "sha256": "9a551ca793b22d951bd10d597737f97856d964c7067de662843a42da8a35c6aa",
+    "byte_range": "163112637-163120828"
+  }
+}
